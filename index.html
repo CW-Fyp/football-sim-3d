@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Juara Bola 3D</title>
+<meta name="description" content="Game bola sepak 3D 11 lawan 11 dalam pelayar: perlawanan pantas, liga, piala, latihan, kedai, jersi, taktik dan misi harian.">
+<meta name="theme-color" content="#06100b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Juara Bola">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="loading"><div class="brand"><span class="b1">JUARA</span><span class="b2">BOLA 3D</span></div><div class="ld-bar"><i id="ldBar"></i></div><div class="ld-text" id="ldText">Memuatkan…</div></div>
+
+<!-- BAR ATAS -->
+<div id="topbar" class="hidden">
+  <button class="back" id="backBtn" aria-label="Kembali">‹</button>
+  <div class="tb-title" id="tbTitle">MENU</div>
+  <div class="tb-stats"><div class="pill" id="tbTeam">—</div><div class="pill"><span class="coin"></span><b id="tbCoins">0</b></div><div class="pill">⭐ <b id="tbPts">0</b></div></div>
+</div>
+
+<!-- PILIH PASUKAN (kali pertama / tukar) -->
+<section id="pick" class="screen hidden">
+  <div class="panel wide">
+    <h2>PILIH PASUKAN ANDA</h2>
+    <p class="mut">Pasukan negara generik, pemain rekaan. Anda boleh naik taraf pemain, tukar taktik & jersi kemudian.</p>
+    <div class="team-grid" id="pickGrid"></div>
+  </div>
+</section>
+
+<!-- MENU UTAMA -->
+<section id="menu" class="screen hidden">
+  <div class="brand"><span class="b1">JUARA</span><span class="b2">BOLA 3D</span><small>BOLA SEPAK 11 LAWAN 11</small></div>
+  <div class="menu-grid">
+    <button class="mbtn hero" data-go="quick"><span>⚽</span><b>PERLAWANAN PANTAS</b><small id="mQuickSub">Lawan komputer</small></button>
+    <button class="mbtn" data-go="league"><span>🏆</span><b>LIGA</b><small id="mLeagueSub"></small></button>
+    <button class="mbtn" data-go="cup"><span>🏅</span><b>PIALA</b><small id="mCupSub"></small></button>
+    <button class="mbtn" data-go="train"><span>🎯</span><b>LATIHAN</b></button>
+    <button class="mbtn" data-go="squad"><span>👕</span><b>SKUAD</b><i class="badge" id="sqBadge"></i></button>
+    <button class="mbtn" data-go="tactics"><span>📋</span><b>TAKTIK</b></button>
+    <button class="mbtn" data-go="shop"><span>🛒</span><b>KEDAI</b></button>
+    <button class="mbtn" data-go="kits"><span>🎨</span><b>JERSI & BOLA</b></button>
+    <button class="mbtn" data-go="missions"><span>📅</span><b>MISI HARIAN</b><i class="badge" id="msBadge"></i></button>
+    <button class="mbtn" data-go="settings"><span>⚙️</span><b>TETAPAN</b></button>
+  </div>
+  <div class="menu-links">
+    <button class="chip" id="soundBtn">🔊 Bunyi & Muzik</button>
+    <button class="chip" id="ctlBtn">🎮 Kawalan</button>
+    <button class="chip" id="installMenuBtn">📲 Pasang di phone</button>
+    <button class="chip" id="tutBtn">❓ Cara bermain</button>
+  </div>
+</section>
+
+<!-- PERLAWANAN PANTAS -->
+<section id="quick" class="screen hidden">
+  <div class="panel wide">
+    <div class="vs-row"><div class="vs-team" id="qUser"></div><div class="vs">VS</div><div class="vs-team" id="qOpp"></div></div>
+    <h4>Pilih lawan</h4><div class="team-grid small" id="qGrid"></div>
+    <div class="opt-row"><label>Tahap</label><div class="seg" id="qDiff"></div></div>
+    <div class="opt-row"><label>Masa</label><div class="seg" id="qDur"></div></div>
+    <div class="opt-row"><label>Waktu</label><div class="seg" id="qTime"><button data-v="0">☀️ Siang</button><button data-v="1">🌙 Malam</button></div></div>
+    <button class="big-btn" id="qPlay">MULA PERLAWANAN ▶</button>
+  </div>
+</section>
+
+<!-- LIGA -->
+<section id="league" class="screen hidden"><div class="panel wide"><div id="leagueBody"></div></div></section>
+<!-- PIALA -->
+<section id="cup" class="screen hidden"><div class="panel wide"><div id="cupBody"></div></div></section>
+<!-- LATIHAN -->
+<section id="train" class="screen hidden"><div class="panel">
+  <h2>LATIHAN</h2><p class="mut">Padang penuh, hanya penjaga gol lawan. Latih gelecek, rembatan, sepakan percuma, penalti & sepakan sudut. Tiada had masa.</p>
+  <button class="big-btn" id="trPlay">MULA LATIHAN ▶</button></div></section>
+
+<!-- SKUAD -->
+<section id="squad" class="screen hidden"><div class="panel wide">
+  <div class="sq-head"><h2>SKUAD</h2><div class="mut">Ketik pemain kesebelasan utama, kemudian ketik pemain simpanan untuk tukar. Ketik ⭐ untuk naik taraf.</div></div>
+  <div class="sq-wrap"><div class="sq-list" id="sqList"></div><div class="sq-card" id="sqCard"></div></div></div></section>
+
+<!-- TAKTIK -->
+<section id="tactics" class="screen hidden"><div class="panel wide">
+  <h2>TAKTIK</h2>
+  <div class="opt-row"><label>Formasi</label><div class="seg" id="tForm"></div></div>
+  <div class="opt-row"><label>Gaya</label><div class="seg" id="tStyle"></div></div>
+  <div class="mini-pitch" id="tPitch"></div></div></section>
+
+<!-- KEDAI -->
+<section id="shop" class="screen hidden"><div class="panel wide">
+  <div class="tabs" id="shopTabs"><button data-t="train" class="on">⭐ Latihan</button><button data-t="star">🌟 Pemain Bintang</button><button data-t="boots">👟 Kasut</button><button data-t="ball">⚽ Bola</button><button data-t="kit">👕 Jersi</button></div>
+  <div class="shop-grid" id="shopGrid"></div></div></section>
+
+<!-- JERSI & BOLA -->
+<section id="kits" class="screen hidden"><div class="panel wide">
+  <h2>JERSI</h2><div class="kit-grid" id="kitGrid"></div>
+  <h2 style="margin-top:14px">BOLA</h2><div class="kit-grid" id="ballGrid"></div>
+  <h2 style="margin-top:14px">KASUT</h2><div class="kit-grid" id="bootGrid"></div></div></section>
+
+<!-- MISI -->
+<section id="missions" class="screen hidden"><div class="panel wide"><h2>MISI HARIAN</h2><div class="mut" id="msDate"></div><div id="msList"></div><h2 style="margin-top:14px">REKOD</h2><div class="rec-grid" id="recGrid"></div></div></section>
+
+<!-- TETAPAN -->
+<section id="settings" class="screen hidden"><div class="panel wide">
+  <h3>🔊 Bunyi & Muzik</h3>
+  <div class="opt-row"><label>Bunyi</label><div class="seg" data-set="sound"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Muzik menu</label><div class="seg" data-set="music"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Penonton</label><div class="seg" data-set="crowd"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Kelantangan muzik</label><input type="range" min="0" max="1" step=".05" id="sMusVol"></div>
+  <div class="opt-row"><label>Kelantangan kesan</label><input type="range" min="0" max="1" step=".05" id="sSfxVol"></div>
+  <h3>🎮 Kawalan</h3>
+  <div class="opt-row"><label>Butang atas skrin</label><div class="seg" data-set="touchCtl"><button data-v="auto">AUTO</button><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
+  <div class="opt-row"><label>Joystick di sebelah</label><div class="seg" data-set="side"><button data-v="left">KIRI</button><button data-v="right">KANAN</button></div></div>
+  <div class="opt-row"><label>Landskap automatik</label><div class="seg" data-set="autoLand"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Tukar pemain automatik</label><div class="seg" data-set="assist"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Kekunci papan kekunci</label><button class="chip" id="keysBtn">⌨️ Tukar kekunci</button></div>
+  <h3>🖥️ Grafik & Paparan</h3>
+  <div class="opt-row"><label>Grafik</label><div class="seg" data-set="quality"><button data-v="auto">AUTO</button><button data-v="high">TINGGI</button><button data-v="low">RENDAH</button></div></div>
+  <div class="opt-row"><label>Kamera</label><div class="seg" data-set="cam"><button data-v="0">LEBAR</button><button data-v="1">DEKAT</button><button data-v="2">BELAKANG</button></div></div>
+  <div class="opt-row"><label>Nama pemain</label><div class="seg" data-set="names"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Radar</label><div class="seg" data-set="radar"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <h3>📲 Lain-lain</h3>
+  <div class="opt-row"><label>Pasang di phone</label><button class="chip" id="installSetBtn">📲 Pasang</button></div>
+  <div class="mut small" id="installNote"></div>
+  <div class="opt-row"><label>Tukar pasukan</label><button class="chip" id="changeTeamBtn">🔁 Pilih pasukan lain</button></div>
+  <div class="opt-row"><label>Padam semua progres</label><button class="chip danger" id="resetBtn">🗑️ Padam</button></div>
+</div></section>
+
+<!-- HUD PERLAWANAN -->
+<div id="hud" class="hidden">
+  <div class="scorebug"><span class="sb-team" id="hT0">MAS</span><span class="sb-kit" id="hK0"></span><b id="hS0">0</b><i>-</i><b id="hS1">0</b><span class="sb-kit" id="hK1"></span><span class="sb-team" id="hT1">BRA</span><span class="sb-clock" id="hClock">00:00</span></div>
+  <div class="so-bar hidden" id="soBar"></div>
+  <div class="h-btns"><button class="hb" id="camBtn" title="Kamera">🎥</button><button class="hb" id="pauseBtn" title="Jeda">⏸</button></div>
+  <canvas id="radar" width="210" height="136"></canvas>
+  <div id="banner" class="banner"><b id="bnText"></b><small id="bnSub"></small></div>
+  <div id="goalFx" class="goalfx hidden"><b>GOL!</b><small id="goalSub"></small></div>
+  <div id="tag" class="tag"><b id="tagName"></b><i><s id="tagSta"></s></i></div>
+  <div id="powerBar" class="power hidden"><i id="powerFill"></i></div>
+  <div id="replayTag" class="replay hidden"><b>⟲ ULANG TAYANG</b><button id="skipRp">LANGKAU ▶▶</button></div>
+  <div id="trainBar" class="trainbar hidden"><button data-tr="free">Sepakan percuma</button><button data-tr="pen">Penalti</button><button data-tr="corner">Sudut</button><button data-tr="reset">Ulang</button></div>
+  <div id="hint" class="hint"></div>
+  <!-- kawalan sentuh -->
+  <div id="touch" class="touch hidden">
+    <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+    <div class="btns">
+      <button class="tb t-swap" data-k="swap">⇄<small>TUKAR</small></button>
+      <button class="tb t-skill" data-k="skill">✦<small>SKIL</small></button>
+      <button class="tb t-sprint" data-k="sprint">»<small>PECUT</small></button>
+      <button class="tb t-lob" data-k="lob">⤴<small id="lbLob">LAMBUNG</small></button>
+      <button class="tb t-through" data-k="through">➚<small id="lbThr">TEROBOS</small></button>
+      <button class="tb t-pass" data-k="pass">●<small id="lbPass">HANTAR</small></button>
+      <button class="tb t-shoot" data-k="shoot">◉<small id="lbShoot">TENDANG</small></button>
+    </div>
+  </div>
+</div>
+
+<!-- JEDA -->
+<div id="pause" class="overlay hidden"><div class="card">
+  <h2>JEDA</h2>
+  <div class="col-btns">
+    <button class="big-btn" id="pResume">▶ SAMBUNG</button>
+    <button class="chip" id="pTactic">📋 Taktik</button>
+    <button class="chip" id="pSub">🔁 Tukar pemain</button>
+    <button class="chip" id="pCam">🎥 Kamera: <b id="pCamName"></b></button>
+    <button class="chip" id="pSound">🔊 Bunyi & Muzik</button>
+    <button class="chip" id="pCtl">🎮 Kawalan</button>
+    <button class="chip danger" id="pQuit">✖ Keluar perlawanan</button>
+  </div>
+  <div id="pExtra"></div>
+</div></div>
+
+<!-- KEPUTUSAN -->
+<div id="result" class="overlay hidden"><div class="card wide"><div id="resBody"></div><button class="big-btn" id="resOk">TERUSKAN ▶</button></div></div>
+
+<!-- PANEL KECIL -->
+<div id="infoCard" class="overlay hidden"><div class="card"><h2 id="iTitle"></h2><div id="iBody" class="ibody"></div><button class="big-btn" id="iOk">OK</button></div></div>
+<div id="soundCard" class="overlay hidden"><div class="card"><h2>🔊 BUNYI & MUZIK</h2>
+  <div class="opt-row"><label>Bunyi</label><div class="seg" id="qSound"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Muzik</label><div class="seg" id="qMusic"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Muzik</label><input type="range" min="0" max="1" step=".05" id="qMusVol"></div>
+  <div class="opt-row"><label>Kesan & penonton</label><input type="range" min="0" max="1" step=".05" id="qSfxVol"></div>
+  <button class="big-btn" id="soundOk">OK</button></div></div>
+<div id="ctlCard" class="overlay hidden"><div class="card"><h2>🎮 KAWALAN & GRAFIK</h2>
+  <div class="opt-row"><label>Butang atas skrin</label><div class="seg" data-ctl="touchCtl"><button data-v="auto">AUTO</button><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
+  <div class="opt-row"><label>Joystick</label><div class="seg" data-ctl="side"><button data-v="left">KIRI</button><button data-v="right">KANAN</button></div></div>
+  <div class="opt-row"><label>Landskap auto</label><div class="seg" data-ctl="autoLand"><button data-v="1">ON</button><button data-v="0">OFF</button></div></div>
+  <div class="opt-row"><label>Grafik</label><div class="seg" data-ctl="quality"><button data-v="auto">AUTO</button><button data-v="high">TINGGI</button><button data-v="low">RENDAH</button></div></div>
+  <div class="opt-row"><label>Kamera</label><div class="seg" data-ctl="cam"><button data-v="0">LEBAR</button><button data-v="1">DEKAT</button><button data-v="2">BELAKANG</button></div></div>
+  <button class="chip" id="keysBtn2">⌨️ Kekunci papan kekunci</button>
+  <button class="big-btn" id="ctlOk">OK</button></div></div>
+<div id="keysCard" class="overlay hidden"><div class="card"><h2>⌨️ KEKUNCI</h2><div class="mut small">Ketik slot, kemudian tekan kekunci baharu. Esc = batal.</div><div id="keysList" class="keys-list"></div>
+  <div class="row-btns"><button class="chip" id="keysReset">Set semula</button><button class="big-btn" id="keysOk">OK</button></div></div></div>
+<div id="confirm" class="overlay hidden"><div class="card"><h2 id="cTitle"></h2><p id="cBody"></p><div class="row-btns"><button class="chip" id="cNo">Batal</button><button class="big-btn" id="cYes">YA</button></div></div></div>
+<div id="toast" class="toast"></div>
+<div id="rotate" class="rotate hidden"><div>📱↻<br>Pusingkan phone ke <b>landskap</b> untuk pengalaman terbaik<br><button class="chip" id="rotOk">OK</button></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
